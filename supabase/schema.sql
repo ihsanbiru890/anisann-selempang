@@ -17,3 +17,6 @@ create index if not exists orders_created_at_idx
   on public.orders (created_at desc);
 
 alter table public.orders enable row level security;
+
+grant usage on schema public to service_role;
+grant insert on table public.orders to service_role;
