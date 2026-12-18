@@ -67,26 +67,36 @@ export async function POST(request: Request) {
     totalPrice,
   };
 
-  database
-    .prepare(
-      `INSERT INTO orders (
-        order_code, product_type, color, graduate_name, degree,
-        customer_name, whatsapp, quantity, unit_price, total_price, data_consent
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(
-      orderCode,
-      product.name,
-      data.color,
-      data.graduateName.trim(),
-      data.degree.trim(),
-      data.customerName.trim(),
-      data.whatsapp.trim(),
-      data.quantity,
-      product.price,
-      totalPrice,
-      1,
+  try {
+    database
+      .prepare(
+        `INSERT INTO orders (
+          order_code, product_type, color, graduate_name, degree,
+          customer_name, whatsapp, quantity, unit_price, total_price, data_consent
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        orderCode,
+        product.name,
+        data.color,
+        data.graduateName.trim(),
+        data.degree.trim(),
+        data.customerName.trim(),
+        data.whatsapp.trim(),
+        data.quantity,
+        product.price,
+        totalPrice,
+        1,
+      );
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Unknown error";
+    console.error("Local order save failed", { orderCode, reason });
+
+    return NextResponse.json(
+      { error: "Pesanan gagal disimpan di sistem lokal. Periksa terminal Next.js." },
+      { status: 500 },
     );
+  }
 
   const sheetsConfiguration = getAppsScriptConfiguration();
   let googleSheetsSynced = false;

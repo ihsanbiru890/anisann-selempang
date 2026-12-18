@@ -120,17 +120,31 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(order),
       });
-      const result: unknown = await response.json();
+      const responseText = await response.text();
+      let result: unknown;
+
+      try {
+        result = responseText ? JSON.parse(responseText) as unknown : null;
+      } catch {
+        console.error("Order API returned an invalid response", {
+          status: response.status,
+          bodyLength: responseText.length,
+        });
+        throw new Error(`Server gagal memproses pesanan (HTTP ${response.status}). Periksa terminal Next.js.`);
+      }
+
+      if (!isRecord(result)) {
+        throw new Error(`Server tidak memberi respons pesanan yang valid (HTTP ${response.status}). Periksa terminal Next.js.`);
+      }
 
       if (!response.ok) {
-        const errorMessage = isRecord(result) && typeof result.error === "string"
+        const errorMessage = typeof result.error === "string"
           ? result.error
           : "Pesanan belum dapat diproses. Coba lagi, ya.";
         throw new Error(errorMessage);
       }
 
       if (
-        !isRecord(result) ||
         typeof result.orderCode !== "string" ||
         typeof result.totalPrice !== "number" ||
         typeof result.whatsappUrl !== "string"
