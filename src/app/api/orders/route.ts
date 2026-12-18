@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     console.error("Supabase order save failed", { orderCode, reason });
 
     return NextResponse.json(
-      { error: "Pesanan gagal disimpan ke Supabase. Periksa terminal server." },
+      { error: "Pesanan belum dapat disimpan. Coba lagi beberapa saat." },
       { status: 500 },
     );
   }

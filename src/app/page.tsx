@@ -130,11 +130,11 @@ export default function Home() {
           status: response.status,
           bodyLength: responseText.length,
         });
-        throw new Error(`Server gagal memproses pesanan (HTTP ${response.status}). Periksa terminal Next.js.`);
+        throw new Error(`Server gagal memproses pesanan (HTTP ${response.status}). Coba lagi beberapa saat.`);
       }
 
       if (!isRecord(result)) {
-        throw new Error(`Server tidak memberi respons pesanan yang valid (HTTP ${response.status}). Periksa terminal Next.js.`);
+        throw new Error(`Server tidak memberi respons pesanan yang valid (HTTP ${response.status}). Coba lagi beberapa saat.`);
       }
 
       if (!response.ok) {
