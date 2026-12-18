@@ -54,14 +54,14 @@ export function getAppsScriptConfiguration() {
   if (!appsScriptUrl && !appsScriptSecret) {
     return {
       configured: false,
-      warning: "Google Sheets belum terhubung; pesanan tetap tersimpan di sistem lokal.",
+      warning: "Google Sheets belum terhubung; pesanan tetap tersimpan di Supabase.",
     };
   }
 
   if (!appsScriptUrl || !appsScriptSecret) {
     return {
       configured: false,
-      warning: "Konfigurasi Google Sheets belum lengkap; pesanan tetap tersimpan di sistem lokal.",
+      warning: "Konfigurasi Google Sheets belum lengkap; pesanan tetap tersimpan di Supabase.",
     };
   }
 
@@ -76,13 +76,13 @@ export function getAppsScriptConfiguration() {
     ) {
       return {
         configured: false,
-        warning: "URL Google Apps Script tidak valid; pesanan tetap tersimpan di sistem lokal.",
+        warning: "URL Google Apps Script tidak valid; pesanan tetap tersimpan di Supabase.",
       };
     }
   } catch {
     return {
       configured: false,
-      warning: "URL Google Apps Script tidak valid; pesanan tetap tersimpan di sistem lokal.",
+      warning: "URL Google Apps Script tidak valid; pesanan tetap tersimpan di Supabase.",
     };
   }
 

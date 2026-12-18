@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { database } from "@/lib/db";
+import { getSupabaseAdminClient } from "@/lib/db";
 import { isProductColor, isProductType, products } from "@/lib/products";
 import {
   appendOrderThroughAppsScript,
@@ -68,32 +68,31 @@ export async function POST(request: Request) {
   };
 
   try {
-    database
-      .prepare(
-        `INSERT INTO orders (
-          order_code, product_type, color, graduate_name, degree,
-          customer_name, whatsapp, quantity, unit_price, total_price, data_consent
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        orderCode,
-        product.name,
-        data.color,
-        data.graduateName.trim(),
-        data.degree.trim(),
-        data.customerName.trim(),
-        data.whatsapp.trim(),
-        data.quantity,
-        product.price,
-        totalPrice,
-        1,
-      );
+    const { error } = await getSupabaseAdminClient()
+      .from("orders")
+      .insert({
+        order_code: orderCode,
+        product_type: product.name,
+        color: data.color,
+        graduate_name: data.graduateName.trim(),
+        degree: data.degree.trim(),
+        customer_name: data.customerName.trim(),
+        whatsapp: data.whatsapp.trim(),
+        quantity: data.quantity,
+        unit_price: product.price,
+        total_price: totalPrice,
+        data_consent: true,
+      });
+
+    if (error) {
+      throw new Error(error.message);
+    }
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Unknown error";
-    console.error("Local order save failed", { orderCode, reason });
+    console.error("Supabase order save failed", { orderCode, reason });
 
     return NextResponse.json(
-      { error: "Pesanan gagal disimpan di sistem lokal. Periksa terminal Next.js." },
+      { error: "Pesanan gagal disimpan ke Supabase. Periksa terminal server." },
       { status: 500 },
     );
   }
@@ -110,7 +109,7 @@ export async function POST(request: Request) {
     } catch (error) {
       const reason = error instanceof Error ? error.message : "Unknown error";
       console.error("Google Sheets append failed", { orderCode, reason });
-      googleSheetsWarning = "Google Sheets gagal diperbarui; pesanan tetap tersimpan di sistem lokal.";
+      googleSheetsWarning = "Google Sheets gagal diperbarui; pesanan tetap tersimpan di Supabase.";
     }
   }
 

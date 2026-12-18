@@ -1,17 +1,17 @@
 # anisann. — Selempang Wisuda Personal
 
-Website katalog dan pemesanan selempang wisuda menggunakan Next.js, React, dan SQLite lokal.
+Website katalog dan pemesanan selempang wisuda menggunakan Next.js, React, dan Supabase.
 
 ## Menjalankan proyek
 
-Gunakan Node.js 22.5 atau lebih baru.
+Gunakan Node.js 22.5 atau lebih baru. Siapkan Supabase dengan menjalankan `supabase/schema.sql` melalui **Supabase Dashboard → SQL Editor**, lalu isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka `http://localhost:3000`. Data pesanan disimpan otomatis di `data/orders.db`.
+Buka `http://localhost:3000`. Pesanan disimpan di tabel `public.orders` pada Supabase. Kunci server Supabase tidak boleh diberi prefix `NEXT_PUBLIC_` atau dikirim ke browser.
 
 ## Produk awal
 
@@ -31,18 +31,23 @@ Foto produk berada di `public/products/`. Pilihan warna pemesanan: Dusty Rose, M
 
 ## Integrasi pesanan
 
-Setelah formulir disimpan, website menyiapkan tautan WhatsApp langsung ke admin `6282199837385` dengan detail pesanan terisi. Pelanggan membuka tautan tersebut lalu menekan **Kirim** di WhatsApp; pengiriman tautan ini tidak memerlukan Meta API. Pesanan juga tersimpan di SQLite.
+Setelah formulir disimpan, website menyimpan pesanan di Supabase dan menyiapkan tautan WhatsApp langsung ke admin `6282199837385` dengan detail pesanan terisi. Pelanggan membuka tautan tersebut lalu menekan **Kirim** di WhatsApp; pengiriman tautan ini tidak memerlukan Meta API.
 
-Google Sheets tetap opsional. Jika ingin mengaktifkannya:
+### Supabase
 
 1. Salin `.env.example` menjadi `.env.local`.
-2. Salin isi terbaru `google-apps-script/Code.gs` ke project Google Apps Script. Atur Script Properties `SPREADSHEET_ID`, `SHEET_NAME` (default `Pesanan`), dan `WEBHOOK_SECRET`.
+2. Dari pengaturan API project Supabase, salin Project URL ke `SUPABASE_URL` dan kunci server (service role/secret key) ke `SUPABASE_SERVICE_ROLE_KEY`.
+3. Jalankan `supabase/schema.sql` melalui **SQL Editor** Supabase.
+4. Di Vercel, atur kedua environment variable tersebut untuk environment yang digunakan, lalu deploy ulang. Jangan memasukkan service role key ke variabel `NEXT_PUBLIC_*`.
+5. Restart server lokal setelah mengubah `.env.local`.
+
+### Google Sheets untuk status pesanan
+
+1. Isi `GOOGLE_APPS_SCRIPT_URL` dan `GOOGLE_APPS_SCRIPT_SECRET` di `.env.local`.
+2. Salin isi terbaru `google-apps-script/Code.gs` ke project Apps Script. Atur Script Properties `SPREADSHEET_ID`, `SHEET_NAME` (default `Pesanan`), dan `WEBHOOK_SECRET`.
 3. Siapkan header tab dengan urutan: Kode Pesanan, Waktu, Produk, Warna, Nama Wisudawan, Gelar, Nama Pemesan, WhatsApp Pemesan, Jumlah, Harga Satuan, Total, Status. Jika tab lama baru memiliki 11 kolom, script akan menambahkan header `Status`.
-4. Deploy sebagai Web App yang berjalan sebagai pemilik script dan dapat diakses oleh siapa pun. Endpoint dilindungi oleh rahasia webhook.
-5. Setelah mengubah script, buka **Manage deployments**, edit deployment yang dipakai, pilih versi baru, lalu deploy agar URL tetap sama. Jika membuat deployment baru, salin URL `/exec` yang baru ke `GOOGLE_APPS_SCRIPT_URL`. Rahasia di `GOOGLE_APPS_SCRIPT_SECRET` harus sama dengan `WEBHOOK_SECRET`.
-6. Restart server setelah mengubah `.env.local`.
+4. Deploy sebagai Web App yang berjalan sebagai pemilik script dan dapat diakses oleh siapa pun. Setelah mengubah script, edit deployment yang digunakan dan deploy versi baru. Jika URL berubah, perbarui `GOOGLE_APPS_SCRIPT_URL`.
+5. Atur `GOOGLE_APPS_SCRIPT_URL` dan `GOOGLE_APPS_SCRIPT_SECRET` di Vercel, lalu deploy ulang.
 
-Jika Sheets belum tersambung atau gagal diperbarui, pesanan tetap tersimpan dan tautan WhatsApp tetap tersedia.
-
-Setelah pesanan berhasil, pelanggan dapat mengunduh struk PDF yang berisi ID pesanan. Mereka dapat memasukkan ID tersebut pada bagian **Lacak pesanan** di website untuk melihat status. Admin memperbarui kolom `Status` di Google Sheets menggunakan pilihan: Pesanan diterima, Sedang diproses, Siap dikirim, Dalam pengiriman, Selesai, atau Dibatalkan. Baris pesanan baru otomatis dimulai dengan status `Sedang diproses`.
+Jika Google Sheets gagal diperbarui, pesanan tetap tersimpan di Supabase. Setelah pesanan berhasil, pelanggan dapat mengunduh struk PDF berisi ID dan memasukkan ID itu di bagian **Lacak pesanan**. Admin memperbarui kolom `Status` di Google Sheets dengan pilihan: Pesanan diterima, Sedang diproses, Siap dikirim, Dalam pengiriman, Selesai, atau Dibatalkan.
 # anisann-selempang
